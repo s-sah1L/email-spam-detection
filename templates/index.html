@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spam Check</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:wght@400;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Is this email spam?</h1>
+      <p class="lede">Paste the message below. A Naive Bayes model trained on labelled emails will score it.</p>
+    </header>
+
+    <form method="post" class="checker">
+      <label for="email_text">Email text</label>
+      <textarea id="email_text" name="email_text" rows="9"
+                placeholder="Paste the subject and body here">{{ text }}</textarea>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <div class="actions">
+        <button type="submit">Check email</button>
+        <button type="button" class="ghost" data-sample="Congratulations! You won a free gift card. Click here to claim your prize now">Try a spam sample</button>
+        <button type="button" class="ghost" data-sample="Hi Sam, can we move our meeting to Thursday at 3pm? Let me know if that works.">Try a normal sample</button>
+      </div>
+    </form>
+
+    {% if result %}
+    <section class="result {{ result.label }}" aria-live="polite">
+      <div class="verdict">
+        <span class="stamp">{{ 'Spam' if result.label == 'spam' else 'Not spam' }}</span>
+        <p class="score">{{ result.spam_probability }}% chance this is spam</p>
+      </div>
+      <div class="meter" role="img" aria-label="Spam probability {{ result.spam_probability }} percent">
+        <div class="fill" style="width: {{ result.spam_probability }}%"></div>
+      </div>
+      {% if result.spam_words %}
+      <p class="why">Words that raised the score:</p>
+      <ul class="words">
+        {% for w in result.spam_words %}<li>{{ w }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-sample]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('email_text').value = btn.dataset.sample;
+      });
+    });
+  </script>
+</body>
+</html>
